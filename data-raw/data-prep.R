@@ -142,6 +142,31 @@ if (file.exists(supp_pet)) {
   warning("Missing ", supp_pet, ": LEARN PET scan dates not added.")
 }
 
+## Known issues in the public download (documented on help pages) ----
+# Track at https://github.com/atri-biostats/A4LEARN/issues; also listed in NEWS.md.
+issues_url <- "https://github.com/atri-biostats/A4LEARN/issues"
+for (ff in c("imaging_Tau_PET_Stanford.csv", "imaging_Tau_PET_PetSurfer.csv")) {
+  in_file <- external_datadic$FILE_NAME == ff
+  if (!any(in_file & external_datadic$FIELD_NAME == "VISCODE")) {
+    after <- max(which(in_file & external_datadic$FIELD_NAME == "BID"))
+    external_datadic <- external_datadic %>% tibble::add_row(
+      FILE_NAME = ff, FILE_LABEL = external_datadic$FILE_LABEL[after],
+      FIELD_NAME = "VISCODE", FIELD_FORMAT = "text",
+      FIELD_DESC = paste("Visit code. KNOWN ISSUE: coded 2 for all records, which does",
+        "not match tau PET visit codes in imaging_SUVR_tau. Each participant has one",
+        "scan, which appears to be the baseline tau PET (earliest imaging_SUVR_tau scan:",
+        "VISCODE 4 in A4, 6 in LEARN) but this is not confirmed. No scan timing",
+        "variables are provided. See", issues_url),
+      .after = after)
+  }
+}
+ecg_t <- external_datadic$FILE_NAME == "clrm_ecg.csv" &
+  external_datadic$FIELD_NAME %in% c("TSTDTM_DAYS_CONSENT", "TSTDTM_DAYS_T0")
+external_datadic$FIELD_DESC[ecg_t] <- paste(external_datadic$FIELD_DESC[ecg_t],
+  "KNOWN ISSUE: missing for all records in the current download; use LBDTM_* for",
+  "timing. See", issues_url)
+usethis::use_data(external_datadic, overwrite = TRUE)
+
 # Code ptdemog ----
 
 get_levels <- function(x){
