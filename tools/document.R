@@ -56,7 +56,8 @@ cat("#' A4 LEARN data dictionaries",
 # function for escaping braces
 escape <- function(x){
   y <- gsub("{", "\\{", x, fixed = TRUE)
-  gsub("}", "\\}", y, fixed = TRUE)
+  y <- gsub("}", "\\}", y, fixed = TRUE)
+  gsub("%", "\\%", y, fixed = TRUE)  # unescaped % starts an Rd comment
 }
 # get derived data info ----
 derived_datadic <- derived_datadic %>%
@@ -73,7 +74,7 @@ for(tt in derived_names){
     "#' \\itemize{",
     paste("#'   \\item", paste0(
       subset(derived_datadic, FILE_NAME == tt)$FIELD_NAME, ": ",
-      subset(derived_datadic, FILE_NAME == tt)$FIELD_DESC)),
+      escape(subset(derived_datadic, FILE_NAME == tt)$FIELD_DESC))),
     "#' }",
     "#' @docType data",
     "#' @keywords datasets",
@@ -150,16 +151,16 @@ for(tt in external_names){
 message("Dataset documentation created in data.R.")
 
 # Add static documents ----
-doc_files <- list.files(file.path('..', 'data-raw', 'Documents'), 
+doc_files <- list.files(file.path('..', 'data-raw', 'Clinical', 'Documents'), 
   pattern = "\\.pdf$", full.names = TRUE, recursive = TRUE)
 # skip dynamic vignette
 doc_files <- setdiff(doc_files, 
-  c("../data-raw/Documents/FAQ + Guides/Intro-to-A4-data.pdf",
-    "../data-raw/Documents/FAQ + Guides/a4_learn_data_primer.pdf"))
+  c("../data-raw/Clinical/Documents/FAQ + Guides/Intro-to-A4-data.pdf",
+    "../data-raw/Clinical/Documents/FAQ + Guides/a4_learn_data_primer.pdf"))
 for (file_name in doc_files) {
   doc_name <- gsub("\\.pdf$", "", basename(file_name))
   file.copy(file_name, file.path('..', 'vignettes', 
-    paste0(doc_name,'_original.pdf')))
+    paste0(doc_name,'_original.pdf')), overwrite = TRUE)
   cat("\\documentclass{article}",
     "\\usepackage{pdfpages}",
     paste0("%\\VignetteIndexEntry{", doc_name, "}"),

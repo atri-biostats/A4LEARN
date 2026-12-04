@@ -2,18 +2,17 @@ Package: A4LEARN
 Type: Package
 Title: A4LEARN Study Package
 Description: A4LEARN is a data package containing full A4 and LEARN dataset.
-Version: 1.1.20250808
+Version: 1.3.20261120
 Authors@R: person("ATRI Biostatistics", email = "biostat_request@atrihub.io",
   role = c("aut", "cre"))
 URL: 
     https://www.a4studydata.org, 
     https://github.com/atri-biostats/A4LEARN,
     https://atri-biostats.github.io/A4LEARN/
-License: https://www.a4studydata.org/terms-of-use
+License: file LICENSE
 Encoding: UTF-8
 LazyData: true
 LazyDataCompression: bzip2
-RoxygenNote: 7.3.3
 Collate:
     'data.R'
     'A4LEARN-package.R'
@@ -35,3 +34,4 @@ VignetteBuilder: knitr
 Depends: 
     R (>= 3.5.0)
 Config/Needs/website: rmarkdown, quarto
+Config/roxygen2/version: 8.1.0
